@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QDialog, QMainWindow, QLabel
-from license_manager import is_activated, get_stored_key, activate_license, check_stored_offline_license
+from license_manager import check_license_health, check_stored_offline_license
 from activation_dialog import ActivationDialog
 
 load_dotenv()
@@ -25,15 +25,11 @@ class MainWindow(QMainWindow):
 def main():
     app = QApplication(sys.argv)
 
-    if is_activated():
-        stored_key = get_stored_key()
-        if stored_key:
-            result = activate_license(stored_key)
-            if result["success"]:
-                window = MainWindow()
-                window.show()
-                sys.exit(app.exec())
-                return
+    if check_license_health():
+        window = MainWindow()
+        window.show()
+        sys.exit(app.exec())
+        return
 
     offline = check_stored_offline_license()
     if offline and offline["success"]:

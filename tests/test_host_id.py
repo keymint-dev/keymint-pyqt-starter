@@ -54,7 +54,7 @@ class HostIdTest(unittest.TestCase):
         with mock.patch.object(license_manager, "get_host_id", side_effect=HostIdError("no id")), \
                 mock.patch.object(license_manager.client, "activate_key") as activate:
             result = license_manager.activate_license("KEY")
-        self.assertEqual(result, {"success": False, "message": "no id"})
+        self.assertEqual(result, {"success": False, "rejected": False, "message": "no id"})
         activate.assert_not_called()
 
     def test_offline_check_reports_host_id_error(self):
