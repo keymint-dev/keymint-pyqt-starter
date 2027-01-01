@@ -18,6 +18,15 @@ PUBLIC_KEY = os.environ.get("KEYMINT_PUBLIC_KEY", "").replace("\\n", "\n").strip
 client = KeyMint(api_key=CLIENT_API_KEY)
 settings = QSettings("KeymintStarter", "PyQtLicenseStarter")
 
+# The API's answers that mean this license can't be used. Anything else (no
+# network, 429, 5xx, a misconfigured API key) means "couldn't verify".
+REJECTED_CODES = {
+    "license_invalid_or_forbidden",
+    "activation_limit_reached",
+    "subscription_required",
+    "product_not_found",
+}
+
 
 class HostIdError(RuntimeError):
     """Raised when this installation's ID can't be read or saved."""
@@ -61,6 +70,8 @@ def is_activated() -> bool:
 
 
 def activate_license(license_key: str) -> dict:
+    """Activates the key on this installation. On failure, ``rejected`` is True
+    only if the API refused the license, not if it couldn't be checked."""
     try:
         host_id = get_host_id()
         result = client.activate_key({
@@ -72,9 +83,25 @@ def activate_license(license_key: str) -> dict:
             settings.setValue("license/key", license_key)
             settings.setValue("license/activated", True)
             return {"success": True, "message": result.get("message", "License valid")}
-        return {"success": False, "message": result.get("message", "Activation failed")}
+        return {"success": False, "rejected": False,
+                "message": result.get("message", "Activation failed")}
     except Exception as e:
-        return {"success": False, "message": str(e)}
+        rejected = getattr(e, "error_code", None) in REJECTED_CODES
+        return {"success": False, "rejected": rejected, "message": str(e)}
+
+
+def check_license_health() -> bool:
+    """Re-checks an activated license at launch. True if the app can open.
+
+    A rejection clears the activated flag. If the license can't be verified,
+    for example offline, the saved activation still counts."""
+    license_key = get_stored_key()
+    if not license_key or not is_activated():
+        return False
+    if activate_license(license_key).get("rejected"):
+        settings.setValue("license/activated", False)
+        return False
+    return True
 
 
 def _check_offline(contents: str) -> dict:

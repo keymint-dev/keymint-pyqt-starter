@@ -25,6 +25,7 @@ Copy `.env.example` to `.env` and set:
 - **Activation dialog** — PyQt6 dialog prompting for a license key
 - **Stable installation ID** — the `hostId` comes from the SDK's `identity.get_or_create_installation_id()`: a 64-character SHA-256 ID saved in `~/.keymint/installation-id` and reused on every launch. If it can't be read or saved, the app shows an error instead of using a shared or temporary ID.
 - **Persistent storage** — uses `QSettings` to store license state across sessions
+- **Launch check** — re-checks the stored key on every launch. If the API rejects it (revoked, expired, no activations left), the activation dialog opens. If the license can't be checked (no network, `429`, `5xx`), the app opens on its saved activation, so a customer who already activated can work offline.
 - **Keymint Python SDK** — uses the official `keymint` package for API calls
 
 ## Offline Licenses
