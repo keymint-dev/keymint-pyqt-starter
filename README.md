@@ -59,3 +59,7 @@ Earlier versions used a 16-character hash of the hardware ID as the `hostId`. Th
 - `keymint` — Official Keymint Python SDK
 - `PyQt6` — Cross-platform GUI framework
 - `python-dotenv` — Environment variable loading
+
+## License
+
+The code in this starter is under the [MIT License](LICENSE). PyQt6 has its own license: GPL v3, or a commercial license from Riverbank Computing. If you ship a closed-source app, see [their license FAQ](https://riverbankcomputing.com/commercial/license-faq).
